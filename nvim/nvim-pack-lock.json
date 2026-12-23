@@ -69,6 +69,10 @@
       "rev": "e7643e9efc878876bb9c68da6cf30c45d6c34e5a",
       "src": "https://github.com/nickjvandyke/opencode.nvim"
     },
+    "render-markdown.nvim": {
+      "rev": "8e8795368391036643b622875a6da6a51bcd33f4",
+      "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
+    },
     "run.nvim": {
       "rev": "bdade78598b5c632b574ff2733aa5654161af0ce",
       "src": "https://github.com/w1png/run.nvim"

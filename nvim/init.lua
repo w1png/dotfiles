@@ -4,6 +4,7 @@ local map = vim.keymap.set
 vim.pack.add({
 	"https://github.com/nvim-mini/mini.nvim",
 	"https://github.com/esmuellert/codediff.nvim",
+	"https://github.com/MeanderingProgrammer/render-markdown.nvim",
 	"https://github.com/w1png/run.nvim",
 
 	-- Themes
@@ -241,6 +242,7 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
+require("render-markdown").setup({})
 vim.api.nvim_create_autocmd("FileType", {
 	group = augroup("wrap_spell"),
 	pattern = { "text", "plaintex", "typst", "gitcommit", "markdown" },
@@ -342,6 +344,15 @@ require("mini.pick").setup({
 	},
 })
 
+local runner = require("run.nvim")
+runner.setup({
+	run_in = "tmux",
+	tmux = {
+		pane = "vsplit",
+		switch = false,
+	},
+})
+
 map("n", "<leader>rr", function()
 	require("run.nvim").pick()
 end)
@@ -366,8 +377,11 @@ require("codediff").setup({
 	explorer = {
 		focus_on_select = true,
 		visible_groups = { staged = false, unstaged = true, conflicts = true },
+		view_mode = "tree",
 	},
 })
+
+require("review").setup()
 
 map("n", "<leader>gh", "<Cmd>CodeDiff<CR>", { desc = "Review unstaged and untracked files" })
 
@@ -505,6 +519,7 @@ local format_on_save = true
 conform.setup({
 	default_format_opts = { lsp_format = "never", timeout_ms = 1000 },
 	formatters_by_ft = {
+		c = { "clang-format" },
 		javascript = project_formatter,
 		typescript = project_formatter,
 		javascriptreact = project_formatter,
@@ -515,6 +530,17 @@ conform.setup({
 		lua = { "stylua" },
 		python = { "isort", "black" },
 		rust = { "rustfmt" },
+	},
+	formatters = {
+		["clang-format"] = {
+			command = function()
+				local apple_clang_format = "/Library/Developer/CommandLineTools/usr/bin/clang-format"
+				if vim.fn.executable("clang-format") == 0 and vim.fn.executable(apple_clang_format) == 1 then
+					return apple_clang_format
+				end
+				return "clang-format"
+			end,
+		},
 	},
 	format_on_save = function()
 		if format_on_save then
